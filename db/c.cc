@@ -14,6 +14,7 @@
 #include <unordered_set>
 #include <vector>
 
+#include "options/options_helper.h"
 #include "port/port.h"
 #include "rocksdb/advanced_cache.h"
 #include "rocksdb/compaction_filter.h"
@@ -2991,6 +2992,26 @@ void rocksdb_set_db_options(rocksdb_t* db, int count, const char* const keys[],
     options_map[keys[i]] = values[i];
   }
   SaveError(errptr, db->rep->SetDBOptions(options_map));
+}
+
+void rocksdb_get_db_options(rocksdb_t* db, int count, const char* const keys[],
+                            char* values[], char** errptr) {
+  DBOptions db_options = db->rep->GetDBOptions();
+  auto config = DBOptionsAsConfigurable(db_options);
+  ConfigOptions config_options;
+  for (int i = 0; i < count; i++) {
+    std::string value;
+    Status s = config->GetOption(config_options, keys[i], &value);
+    if (!s.ok()) {
+      for (int j = 0; j < i; j++) {
+        free(values[j]);
+        values[j] = nullptr;
+      }
+      SaveError(errptr, s);
+      return;
+    }
+    values[i] = strdup(value.c_str());
+  }
 }
 
 void rocksdb_set_options_cf(rocksdb_t* db,

@@ -1159,6 +1159,15 @@ extern ROCKSDB_LIBRARY_API void rocksdb_set_db_options(
     rocksdb_t* db, int count, const char* const keys[],
     const char* const values[], char** errptr);
 
+// `keys` and `values` must be `count` in length, allocated by the caller.
+// On success, each `values[i]` is a malloc()ed, null-terminated string
+// that the caller is responsible for freeing with `rocksdb_free()`.
+// On error, no strings are returned in `values`.
+extern ROCKSDB_LIBRARY_API void rocksdb_get_db_options(rocksdb_t* db, int count,
+                                                       const char* const keys[],
+                                                       char* values[],
+                                                       char** errptr);
+
 extern ROCKSDB_LIBRARY_API void rocksdb_set_options_cf(
     rocksdb_t* db, rocksdb_column_family_handle_t* handle, int count,
     const char* const keys[], const char* const values[], char** errptr);
